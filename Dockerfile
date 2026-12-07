@@ -1,3 +1,4 @@
+```dockerfile
 FROM python:3.9-slim
 
 # Install dependencies
@@ -5,7 +6,6 @@ RUN apt-get clean && apt-get -y update && apt-get -y install nginx python3-dev b
 
 # Create mount point for NFS
 RUN mkdir -p /nfs
-
 
 # Copy application files
 COPY . .
@@ -18,3 +18,4 @@ EXPOSE 5000
 
 # Command to run the application
 CMD ["python3", "main.py"]
+```
