@@ -1,5 +1,4 @@
 
-
 pipeline {
     agent any
 
@@ -50,11 +49,11 @@ pipeline {
         stage('Deploy to Dev Environment') {
             steps {
                 withCredentials([file(
-                    credentialsId: 'mujeyejd-fl26',
+                    credentialsId: 'mujeyej-fl26',
                     variable: 'KUBECONFIG'
                 )]) {
                     sh '''
-                        sed -i "s|cithit/mujeyejd:latest|cithit/mujeyejd:${BUILD_NUMBER_TAG}|" deployment-dev.yaml
+                        sed -i "s|cithit/mujeyejd:latest|cithit/mujeyejd:${BUILD_NUMBER}|g" deployment-dev.yaml
                         kubectl --kubeconfig="$KUBECONFIG" apply -f deployment-dev.yaml
                     '''
                 }
@@ -64,7 +63,7 @@ pipeline {
         stage('Check Kubernetes Cluster') {
             steps {
                 withCredentials([file(
-                    credentialsId: 'mujeyejd-fl26',
+                    credentialsId: 'mujeyej-fl26',
                     variable: 'KUBECONFIG'
                 )]) {
                     sh 'kubectl --kubeconfig="$KUBECONFIG" get all'
@@ -88,3 +87,4 @@ pipeline {
         }
     }
 }
+
