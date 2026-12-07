@@ -7,7 +7,6 @@ pipeline {
         DOCKER_IMAGE = 'cithit/mujeyejd'
         IMAGE_TAG = "build-${BUILD_NUMBER}"
         GITHUB_URL = 'https://github.com/mujeyejd-cloud/225-lab4-1.git'
-        KUBECONFIG = credentials('mujeyej-fl26')
     }
 
     stages {
@@ -49,17 +48,25 @@ pipeline {
 
         stage('Deploy to Dev Environment') {
             steps {
-                script {
-                    sh "sed -i 's|${DOCKER_IMAGE}:latest|${DOCKER_IMAGE}:${IMAGE_TAG}|' deployment-dev.yaml"
-                    sh "kubectl apply -f deployment-dev.yaml"
+                withCredentials([file(
+                    credentialsId: 'mujeyej-fl26',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh """
+                        sed -i 's|${DOCKER_IMAGE}:latest|${DOCKER_IMAGE}:${IMAGE_TAG}|' deployment-dev.yaml
+                        kubectl --kubeconfig="$KUBECONFIG" apply -f deployment-dev.yaml
+                    """
                 }
             }
         }
 
         stage('Check Kubernetes Cluster') {
             steps {
-                script {
-                    sh "kubectl get all"
+                withCredentials([file(
+                    credentialsId: 'mujeyej-fl26',
+                    variable: 'KUBECONFIG'
+                )]) {
+                    sh 'kubectl --kubeconfig="$KUBECONFIG" get all'
                 }
             }
         }
@@ -80,4 +87,5 @@ pipeline {
         }
     }
 }
+
 
