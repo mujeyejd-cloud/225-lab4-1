@@ -1,4 +1,4 @@
-```yaml
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -18,8 +18,11 @@ spec:
       containers:
         - name: flask
           image: cithit/mujeyejd:latest
+          imagePullPolicy: Always
           ports:
-            - containerPort: 5000
+            - name: http
+              containerPort: 5000
+              protocol: TCP
           volumeMounts:
             - name: nfs-storage
               mountPath: /nfs
@@ -27,6 +30,7 @@ spec:
         - name: nfs-storage
           persistentVolumeClaim:
             claimName: student-storage
+
 ---
 apiVersion: v1
 kind: Service
@@ -35,10 +39,10 @@ metadata:
 spec:
   type: LoadBalancer
   loadBalancerIP: 10.48.229.153
-  ports:
-    - protocol: TCP
-      port: 80
-      targetPort: 5000
   selector:
     app: flask
-```
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 5000
